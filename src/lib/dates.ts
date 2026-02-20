@@ -36,9 +36,13 @@ export function pixelToDate(
   return viewStartMs + ms;
 }
 
-export function snapToGrid(dateMs: number, zoom: ZoomLevel): number {
-  const config = ZOOM_CONFIG[zoom];
-  return Math.round(dateMs / config.snapMs) * config.snapMs;
+export function snapToGrid(
+  dateMs: number,
+  zoom: ZoomLevel,
+  customSnapMs?: number | null,
+): number {
+  const snapMs = customSnapMs ?? ZOOM_CONFIG[zoom].snapMs;
+  return Math.round(dateMs / snapMs) * snapMs;
 }
 
 export function getTimelineTicks(

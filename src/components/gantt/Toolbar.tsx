@@ -9,7 +9,9 @@ import {
   Download,
   Plus,
   Command,
+  Settings,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useViewStore } from '@/store/useViewStore';
@@ -25,6 +27,7 @@ export function Toolbar({
 }) {
   const { zoom, setZoom, filterText, setFilterText } = useViewStore();
   const { undo, redo, _past, _future } = useProjectStore();
+  const router = useRouter();
 
   const zoomIdx = zoomLevels.indexOf(zoom);
   const canZoomIn = zoomIdx > 0;
@@ -103,6 +106,14 @@ export function Toolbar({
       >
         <Command size={13} />
         <span className="hidden sm:inline">⌘K</span>
+      </button>
+
+      <button
+        onClick={() => router.push('/app/settings')}
+        className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-fg transition-colors hover:bg-surface-hover hover:text-foreground"
+        title="Settings"
+      >
+        <Settings size={15} />
       </button>
 
       <ThemeToggle />

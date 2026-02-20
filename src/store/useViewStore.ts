@@ -14,10 +14,13 @@ interface ViewStore {
   rows: Row[];
   filterText: string;
   filterColor: string | null;
+  customSnapMs: Record<ZoomLevel, number | null>;
 
   setZoom: (zoom: ZoomLevel) => void;
   setViewStartDate: (date: number) => void;
   scrollViewBy: (deltaPixels: number) => void;
+
+  setCustomSnapMs: (zoom: ZoomLevel, ms: number | null) => void;
 
   selectActivity: (id: string, multi?: boolean) => void;
   toggleSelectActivity: (id: string) => void;
@@ -49,6 +52,12 @@ export const useViewStore = create<ViewStore>()(
       rows: defaultRows,
       filterText: '',
       filterColor: null,
+      customSnapMs: {
+        hour: null,
+        day: null,
+        week: null,
+        month: null,
+      },
 
       setZoom: (zoom) => {
         set({ zoom, viewStartDate: getDefaultViewStart(zoom) });
@@ -61,6 +70,12 @@ export const useViewStore = create<ViewStore>()(
         const config = ZOOM_CONFIG_REF[zoom];
         const deltaMs = (deltaPixels / config.columnWidth) * config.unitMs;
         set({ viewStartDate: viewStartDate + deltaMs });
+      },
+
+      setCustomSnapMs: (zoom, ms) => {
+        set((s) => ({
+          customSnapMs: { ...s.customSnapMs, [zoom]: ms },
+        }));
       },
 
       selectActivity: (id, multi) => {
@@ -122,6 +137,7 @@ export const useViewStore = create<ViewStore>()(
       partialize: (state) => ({
         zoom: state.zoom,
         rows: state.rows,
+        customSnapMs: state.customSnapMs,
       }),
     },
   ),

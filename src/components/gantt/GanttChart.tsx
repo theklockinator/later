@@ -45,9 +45,11 @@ export function GanttChart() {
     clearSelection,
     filterText,
     filterColor,
+    customSnapMs,
   } = useViewStore();
 
   const config = ZOOM_CONFIG[zoom];
+  const snapMs = customSnapMs[zoom] ?? config.snapMs;
 
   // Measure container
   useEffect(() => {
@@ -111,7 +113,7 @@ export function GanttChart() {
       const dRow = Math.round(dy / ROW_HEIGHT);
 
       if (ds.type === 'move') {
-        const newStart = snapToGrid(orig.startDate + dMs, zoom);
+        const newStart = snapToGrid(orig.startDate + dMs, zoom, snapMs);
         const duration = orig.endDate - orig.startDate;
         return {
           startDate: newStart,
@@ -119,22 +121,22 @@ export function GanttChart() {
           row: clamp(orig.row + dRow, 0, rows.length - 1),
         };
       } else if (ds.type === 'resize-left') {
-        const newStart = snapToGrid(orig.startDate + dMs, zoom);
+        const newStart = snapToGrid(orig.startDate + dMs, zoom, snapMs);
         return {
-          startDate: Math.min(newStart, orig.endDate - config.snapMs),
+          startDate: Math.min(newStart, orig.endDate - snapMs),
           endDate: orig.endDate,
           row: orig.row,
         };
       } else {
-        const newEnd = snapToGrid(orig.endDate + dMs, zoom);
+        const newEnd = snapToGrid(orig.endDate + dMs, zoom, snapMs);
         return {
           startDate: orig.startDate,
-          endDate: Math.max(newEnd, orig.startDate + config.snapMs),
+          endDate: Math.max(newEnd, orig.startDate + snapMs),
           row: orig.row,
         };
       }
     },
-    [config, zoom, rows.length],
+    [config, zoom, rows.length, snapMs],
   );
 
   // Pointer handlers for drag
@@ -195,7 +197,7 @@ export function GanttChart() {
       if (relX < 0 || relY < 0) return;
 
       const dateMs = pixelToDate(relX, viewStartDate, zoom);
-      const snapped = snapToGrid(dateMs, zoom);
+      const snapped = snapToGrid(dateMs, zoom, snapMs);
       const rowIdx = Math.min(Math.floor(relY / ROW_HEIGHT), rows.length - 1);
       const duration = getDefaultDuration(zoom);
 
@@ -211,7 +213,7 @@ export function GanttChart() {
         isMilestone: false,
       });
     },
-    [activeProjectId, viewStartDate, zoom, rows.length, addActivity],
+    [activeProjectId, viewStartDate, zoom, rows.length, addActivity, snapMs],
   );
 
   // Click on empty space to deselect
